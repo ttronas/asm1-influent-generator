@@ -37,6 +37,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.10", "3.13"]
     steps:
@@ -51,6 +52,9 @@ jobs:
           name: dist
           path: dist/
       - run: pip install dist/*.whl pytest
+        env:
+          # On Python >= 3.11, sentencepiece 0.1.97 is compiled, which CMake 4 refuses without this setting.
+          CMAKE_POLICY_VERSION_MINIMUM: "3.5"
       - run: pytest
 
   publish:
