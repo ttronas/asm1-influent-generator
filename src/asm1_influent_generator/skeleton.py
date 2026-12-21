@@ -27,7 +27,7 @@ import numpy as np
 import typer
 
 from asm1_influent_generator import __version__
-from asm1_influent_generator.asm1_generator import ASM1Generator
+from asm1_influent_generator.asm1_generator import COLUMN_NAMES, ASM1Generator
 
 _logger = logging.getLogger(__name__)
 
@@ -77,7 +77,7 @@ def main(
             f'generated_samples{i + 1}.csv',
             out[i],
             delimiter=',',
-            header='time,SI,SS,XI,XS,XBH,XBA,XP,SO,SNO,SNH,SND,XND,SALK,TSS,Q,TEMP,SD1,SD2,SD3,XD4,XD5',
+            header=','.join(COLUMN_NAMES),
         )
     _logger.info('Script ends here')
 
