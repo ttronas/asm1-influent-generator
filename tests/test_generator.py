@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from asm1_influent_generator.asm1_generator import ASM1Generator
+from asm1_influent_generator import COLUMN_NAMES, ASM1Generator
 
 
 @pytest.fixture
@@ -32,3 +32,38 @@ def test_generate_invalid_component(asm1_generator):
     components = ['SI', 'SS', 'InvalidComponent']
     with pytest.raises(ValueError):
         asm1_generator.generate(components=components)
+
+
+def test_default_columns(asm1_generator):
+    # column order of the BSM2 influent files, see `dyninfluent_bsm2.csv` in BSM2-Python
+    expected = 'time SI SS XI XS XBH XBA XP SO SNO SNH SND XND SALK TSS Q TEMP SD1 SD2 SD3 XD4 XD5'.split()
+    assert list(COLUMN_NAMES) == expected
+
+    # value range of each non-zero component in the BSM2 influent, which the model was trained on
+    ranges = {
+        'SI': (1.99, 42.19),
+        'SS': (0.50, 153.97),
+        'XI': (1.74, 199.54),
+        'XS': (16.08, 770.24),
+        'XBH': (2.34, 106.92),
+        'SNH': (0.78, 55.71),
+        'SND': (0.17, 15.01),
+        'XND': (0.75, 36.57),
+        'SALK': (7, 7),
+        'TSS': (20.62, 806.67),
+        'Q': (5146.12, 85841.44),
+        'TEMP': (9.50, 20.50),
+    }
+    data = asm1_generator.generate()[0]
+    assert data.shape[1] == len(COLUMN_NAMES)
+    np.testing.assert_allclose(np.diff(data[:, 0]), 15 / 60 / 24)
+    for idx, name in enumerate(COLUMN_NAMES[1:], start=1):
+        low, high = ranges.get(name, (0, 0))
+        assert data[:, idx].min() >= low - 1e-6, name
+        assert data[:, idx].max() <= high + 1e-6, name
+
+
+def test_requested_component_order(asm1_generator):
+    data = asm1_generator.generate(components=['Q', 'salk'])[0]
+    assert data[:, 1].min() > 5000
+    np.testing.assert_allclose(data[:, 2], 7)

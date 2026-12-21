@@ -5,6 +5,34 @@ import numpy as np
 import torch
 from gretel_synthetics.timeseries_dgan.dgan import DGAN
 
+# The 21 ASM1 components, in the order used by BSM2 / BSM2-Python.
+ASM1_COMPONENTS = (
+    'SI',
+    'SS',
+    'XI',
+    'XS',
+    'XBH',
+    'XBA',
+    'XP',
+    'SO',
+    'SNO',
+    'SNH',
+    'SND',
+    'XND',
+    'SALK',
+    'TSS',
+    'Q',
+    'TEMP',
+    'SD1',
+    'SD2',
+    'SD3',
+    'XD4',
+    'XD5',
+)
+
+# Column names of the default output of `ASM1Generator.generate`.
+COLUMN_NAMES = ('time', *ASM1_COMPONENTS)
+
 
 class ASM1Generator:
     def __init__(self, model_name: Optional[str] = None, device: str = 'cpu'):
@@ -14,7 +42,8 @@ class ASM1Generator:
         Parameters
         ----------
         model_name : str
-            Model to be used for the generation of influent data.
+            Model to be used for the generation of influent data. Model files are unpickled, which can execute
+            arbitrary code, so only load models from a source you trust.
         device : str
             Device to be used - most commonly 'cpu' or 'cuda'. Default is 'cpu'.
         """
@@ -27,7 +56,9 @@ class ASM1Generator:
         # Join the current directory with the model name
         model_path = os.path.join(current_dir, model_name)
 
-        self.model = DGAN.load(model_path, map_location=torch.device(device))
+        # The checkpoint contains gretel-synthetics objects besides the weights. Since torch 2.6, `torch.load`
+        # rejects those unless `weights_only=False` is set.
+        self.model = DGAN.load(model_path, map_location=torch.device(device), weights_only=False)
 
     @classmethod
     def __moving_average(cls, x, w):
@@ -53,39 +84,18 @@ class ASM1Generator:
         Returns
         -------
         np.ndarray
-            Generated influent data. The shape of the array is (n_samples, n_timesteps, n_components).
+            Generated influent data. The shape of the array is (n_samples, n_timesteps, n_components + 1).
+            The first column is the time in days, followed by the components in the requested order.
+            `COLUMN_NAMES` holds the column names for the default case (all components).
         """
-        asm1_components = [
-            'SI',
-            'SS',
-            'XI',
-            'XS',
-            'XBH',
-            'XBA',
-            'XP',
-            'SO',
-            'SNO',
-            'SNH',
-            'SND',
-            'XND',
-            'SALK',
-            'TSS',
-            'Q',
-            'TEMP',
-            'SD1',
-            'SD2',
-            'SD3',
-            'XD4',
-            'XD5',
-        ]
         if components is not None:
             components = [c.upper() for c in components]
             for c in components:
-                if c not in asm1_components:
+                if c not in ASM1_COMPONENTS:
                     msg = f'Component {c} not found in ASM1 components.'
                     raise ValueError(msg)
         else:
-            components = asm1_components
+            components = list(ASM1_COMPONENTS)
         _, arr = self.model.generate_numpy(n_samples)
         arr = np.array(arr)
         arr = self.__moving_average(arr, smoothing)
