@@ -44,9 +44,9 @@ asm1_influent_generator = "asm1_influent_generator.skeleton:app"
 [project.urls]
 # important URLs for this project
 # ToDo: Modify according to your needs!
-Documentation = "https://gitlab.rrze.fau.de/evt/klaeffizient/asm1-influent-generator"
-Source = "https://gitlab.rrze.fau.de/evt/klaeffizient/asm1-influent-generator"
-# Tracker = "https://gitlab.rrze.fau.de/evt/klaeffizient/asm1-influent-generator/issues"
+Documentation = "https://github.com/ttronas/asm1-influent-generator#readme"
+Source = "https://github.com/ttronas/asm1-influent-generator"
+Tracker = "https://github.com/ttronas/asm1-influent-generator/issues"
 # Sponsor = "https://github.com/sponsors/ttronas"
 
 ######################
@@ -64,7 +64,7 @@ raw-options = { version_scheme = "no-guess-dev" }
 [tool.hatch.build.hooks.vcs]
 version-file = "src/asm1_influent_generator/_version.py"
 
-[tool.hatch.build]
+[tool.hatch.build.targets.wheel]
 packages = ["src/asm1_influent_generator"]
 
 [tool.hatch.build.targets.sdist]
