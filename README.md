@@ -15,7 +15,11 @@ pip install asm1-influent-generator
 
 Python 3.9 or newer is required; Python 3.10 is recommended. On Python 3.11 and newer, `sentencepiece` (a dependency of
 [`gretel-synthetics`]) has no prebuilt package and is compiled during the installation, which requires Git, a C++
-compiler and CMake. With CMake 4, also set the environment variable `CMAKE_POLICY_VERSION_MINIMUM=3.5` before installing.
+compiler and CMake. With recent versions of CMake (4) and GCC (15), this only works with additional settings:
+
+```bash
+CMAKE_POLICY_VERSION_MINIMUM=3.5 CXXFLAGS="-include cstdint" pip install asm1-influent-generator
+```
 
 ### Usage
 #### Command Line
