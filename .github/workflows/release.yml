@@ -39,7 +39,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.13"]
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -52,10 +52,6 @@ jobs:
           name: dist
           path: dist/
       - run: pip install dist/*.whl pytest
-        env:
-          # On Python >= 3.11, sentencepiece 0.1.97 is compiled, which needs these settings with CMake 4 and GCC 15.
-          CMAKE_POLICY_VERSION_MINIMUM: "3.5"
-          CXXFLAGS: "-include cstdint"
       - run: pytest
 
   publish:

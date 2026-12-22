@@ -24,16 +24,14 @@ classifiers = [ # ToDo: Modify according to your needs!
     "Programming Language :: Python :: 3.9",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: Implementation :: CPython",
 ]
 # direct dependencies of this package, installed when users `pip install asm1-influent-generator` later.
 dependencies = [ # ToDo: Modify according to your needs!
     "typer>=0.20",
     "numpy>=2.0",
-    # 0.20 is the newest version that works with numpy 2 and torch 2: later versions require numpy < 1.24 and
-    # pull in PyYAML 5.4.1, which fails to build on Python 3.10, or torch < 2.
-    "gretel-synthetics>=0.20,<0.21",
-    "torch>=2.6",
 ]
 dynamic = ["version"]
 
@@ -234,7 +232,6 @@ dependencies = [
     "jupyterlab",
     "ipython",
     "numpy",
-    "gretel-synthetics",
 ]
 [tool.hatch.envs.test.scripts]
 cov = "pytest --cov-report=term-missing --cov-config=pyproject.toml --cov=src/asm1_influent_generator --cov=tests {args}"
