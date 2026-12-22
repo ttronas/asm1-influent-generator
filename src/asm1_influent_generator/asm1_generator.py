@@ -106,7 +106,6 @@ class ASM1Generator:
             'XP': 0,
             'SO': 0,
             'SNO': 0,
-            'SALK': 7,
             'SD1': 0,
             'SD2': 0,
             'SD3': 0,
@@ -122,7 +121,7 @@ class ASM1Generator:
                 elif component in const_values:
                     out[num, :, idx] = const_values[component]
                 else:
-                    msg = f'Component {c} not found in ASM1 components.'
+                    msg = f'Component {component} not found in ASM1 components.'
                     raise ValueError(msg)
 
         # Time index is the first column
