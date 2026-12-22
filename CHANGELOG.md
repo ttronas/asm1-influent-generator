@@ -11,6 +11,7 @@
 - Custom models have to be converted to `.npz` files with `scripts/convert_dgan_model.py`.
 - Add `COLUMN_NAMES` and `ASM1_COMPONENTS`, and document the meaning and unit of each output column.
 - Fix the command name in the README.
+- Add a comparison of the synthetic data with the BSM2 influent to the README.
 
 ## Version 0.0.6
 
