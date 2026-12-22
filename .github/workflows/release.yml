@@ -35,7 +35,7 @@ jobs:
 
   test:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # newer images do not provide Python 3.9
     strategy:
       fail-fast: false
       matrix:
