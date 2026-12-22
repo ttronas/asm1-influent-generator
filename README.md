@@ -13,13 +13,7 @@ Simply install the package with pip:
 pip install asm1-influent-generator
 ```
 
-Python 3.9 or newer is required; Python 3.10 is recommended. On Python 3.11 and newer, `sentencepiece` (a dependency of
-[`gretel-synthetics`]) has no prebuilt package and is compiled during the installation, which requires Git, a C++
-compiler and CMake. With recent versions of CMake (4) and GCC (15), this only works with additional settings:
-
-```bash
-CMAKE_POLICY_VERSION_MINIMUM=3.5 CXXFLAGS="-include cstdint" pip install asm1-influent-generator
-```
+Python 3.9 or newer is required.
 
 ### Usage
 #### Command Line
@@ -54,6 +48,8 @@ arr = ASM1Generator().generate(1)
 df = pd.DataFrame(arr[0], columns=COLUMN_NAMES)
 df.to_csv("influent_50days.csv", index=False)
 ```
+
+Each generator returns different data. Use `ASM1Generator(seed=42)` for reproducible results.
 
 If you only request some components, e.g. `gen.generate(1, components=["SNH", "Q"])`, the columns are `time` followed
 by these components in the given order.
@@ -91,7 +87,18 @@ This is due to the fact, that the underlying Generative Adversarial Network (GAN
 
 ## The Model
 
-We use [`gretel-synthetics`] to generate synthetic data. The model is a [DoppelGANger] model. It was trained on data from the [IWA Benchmark Simulation Model No. 2 (BSM2) influent dataset](https://iwaponline.com/ebooks/book-pdf/650794/wio9781780401171.pdf) which originally features 609 days of influent data. It was trained for 230.000 epochs.
+The model is a [DoppelGANger] model, which was trained with [`gretel-synthetics`]. The package only contains the generator network and runs it with `numpy`. It was trained on data from the [IWA Benchmark Simulation Model No. 2 (BSM2) influent dataset](https://iwaponline.com/ebooks/book-pdf/650794/wio9781780401171.pdf) which originally features 609 days of influent data. It was trained for 230.000 epochs.
+
+### Comparison with the BSM2 influent
+The cross-correlation matrices show how the components depend on each other in the original BSM2 influent and in the
+synthetic data:
+
+![Correlation matrices of the BSM2 influent and of the synthetic data](https://raw.githubusercontent.com/ttronas/asm1-influent-generator/main/docs/assets/images/correlation_matrix.png)
+
+The synthetic data reproduces the overall pattern. The correlations differ by 0.09 on average and by 0.22 at most
+(`SND` and `XND`), and tend to be higher than in the original. This is partly because `generate` smooths the data with a
+moving average over 18 time steps by default. Components with constant values are not shown. The diagram was created with
+`scripts/plot_correlation.py`.
 
 ## Credits
 The development of this package was done in the context of the [KLÄFFIZIENT] and [KLÄFFIZIENTER] projects. Both projects are funded by the German Federal Ministry for Economic Affairs and Climate Action ([BMWK]) and are part of the 7th and 8th Energy Research Program of the Federal Government.
