@@ -1,0 +1,73 @@
+# Tests every pull request and push to main, and publishes to PyPI when a version tag (e.g. v0.0.7) is pushed.
+# The version is derived from the tag by hatch-vcs.
+name: Test and release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # hatch-vcs needs the tags
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+      - run: pip install hatch twine
+      - run: hatch build
+      - run: twine check --strict dist/*
+      - name: Check that the built version matches the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: test -f "dist/asm1_influent_generator-${GITHUB_REF_NAME#v}-py3-none-any.whl"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+  test:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - run: pip install dist/*.whl pytest
+        env:
+          # On Python >= 3.11, sentencepiece 0.1.97 is compiled, which needs these settings with CMake 4 and GCC 15.
+          CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+          CXXFLAGS: "-include cstdint"
+      - run: pytest
+
+  publish:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write # PyPI Trusted Publishing, no API token needed
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
